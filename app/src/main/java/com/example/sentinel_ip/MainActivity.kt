@@ -25,6 +25,7 @@ import com.example.sentinel_ip.ui.screens.BlacklistScreen
 import com.example.sentinel_ip.ui.screens.BulkScannerScreen
 import com.example.sentinel_ip.ui.screens.CheckScreen
 import com.example.sentinel_ip.ui.screens.CompareScreen
+import com.example.sentinel_ip.ui.screens.ConfigureKeyDialog
 import com.example.sentinel_ip.ui.screens.HistoryScreen
 import com.example.sentinel_ip.ui.screens.ReportScreen
 import com.example.sentinel_ip.ui.screens.SettingsDialog
@@ -56,12 +57,20 @@ fun SentinelApp(viewModel: SentinelViewModel) {
     val currentRoute = backStackEntry?.destination?.route ?: Screen.Splash.route
 
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var showConfigureKeyDialog by remember { mutableStateOf(false) }
     var reportPrefilledIp by remember { mutableStateOf("") }
 
     if (showSettingsDialog) {
         SettingsDialog(
             viewModel = viewModel,
             onDismiss = { showSettingsDialog = false }
+        )
+    }
+
+    if (showConfigureKeyDialog) {
+        ConfigureKeyDialog(
+            viewModel = viewModel,
+            onDismiss = { showConfigureKeyDialog = false }
         )
     }
 
@@ -111,14 +120,14 @@ fun SentinelApp(viewModel: SentinelViewModel) {
                         reportPrefilledIp = ip
                         navController.navigate(Screen.Report.route)
                     },
-                    onOpenSettings = { showSettingsDialog = true }
+                    onOpenSettings = { showConfigureKeyDialog = true }
                 )
             }
 
             composable(Screen.Compare.route) {
                 CompareScreen(
                     viewModel = viewModel,
-                    onOpenSettings = { showSettingsDialog = true }
+                    onOpenSettings = { showConfigureKeyDialog = true }
                 )
             }
 
@@ -129,7 +138,7 @@ fun SentinelApp(viewModel: SentinelViewModel) {
                         viewModel.auditIp(ip)
                         navController.navigate(Screen.Check.route)
                     },
-                    onOpenSettings = { showSettingsDialog = true }
+                    onOpenSettings = { showConfigureKeyDialog = true }
                 )
             }
 
@@ -140,7 +149,7 @@ fun SentinelApp(viewModel: SentinelViewModel) {
                         viewModel.auditIp(ip)
                         navController.navigate(Screen.Check.route)
                     },
-                    onOpenSettings = { showSettingsDialog = true }
+                    onOpenSettings = { showConfigureKeyDialog = true }
                 )
             }
 
@@ -151,7 +160,7 @@ fun SentinelApp(viewModel: SentinelViewModel) {
                         viewModel.auditIp(ip)
                         navController.navigate(Screen.Check.route)
                     },
-                    onOpenSettings = { showSettingsDialog = true }
+                    onOpenSettings = { showConfigureKeyDialog = true }
                 )
             }
 
@@ -159,7 +168,7 @@ fun SentinelApp(viewModel: SentinelViewModel) {
                 ReportScreen(
                     viewModel = viewModel,
                     prefilledIp = reportPrefilledIp,
-                    onOpenSettings = { showSettingsDialog = true }
+                    onOpenSettings = { showConfigureKeyDialog = true }
                 )
             }
 
