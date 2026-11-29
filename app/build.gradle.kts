@@ -10,7 +10,8 @@ val localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
     localProperties.load(localPropertiesFile.inputStream())
 }
-val abuseApiKey: String = localProperties.getProperty("ABUSEIPDB_API_KEY") ?: ""
+val rawApiKey: String = localProperties.getProperty("ABUSEIPDB_API_KEY") ?: ""
+val abuseApiKey: String = rawApiKey.trim().removeSurrounding("\"")
 
 android {
     namespace = "com.example.sentinel_ip"
