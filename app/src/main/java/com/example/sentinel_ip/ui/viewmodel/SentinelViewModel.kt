@@ -48,6 +48,30 @@ class SentinelViewModel(application: Application) : AndroidViewModel(application
     val rateLimitInfo = repository.rateLimitInfoFlow
     val endpointQuotas = repository.endpointQuotasFlow
 
+    val isIncognitoMode: StateFlow<Boolean> = preferencesManager.isIncognitoModeFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false
+    )
+
+    fun toggleIncognitoMode(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesManager.setIncognitoMode(enabled)
+        }
+    }
+
+    val isFlagSecure: StateFlow<Boolean> = preferencesManager.isFlagSecureFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false
+    )
+
+    fun toggleFlagSecure(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesManager.setFlagSecure(enabled)
+        }
+    }
+
     // --- SORTING & ROOM BOOKMARKS ---
     private val _bookmarkSortOption = MutableStateFlow(BookmarkSortOption.RECENT)
     val bookmarkSortOption: StateFlow<BookmarkSortOption> = _bookmarkSortOption.asStateFlow()
@@ -183,10 +207,12 @@ class SentinelViewModel(application: Application) : AndroidViewModel(application
             val target = repository.resolveTarget(input)
             _resolvedTargetBanner.value = if (target.isDomainResolved) target else null
 
-            repository.addSearchHistory(
-                query = target.query,
-                resolvedIp = if (target.isDomainResolved) target.resolvedIp else null
-            )
+            if (!isIncognitoMode.value) {
+                repository.addSearchHistory(
+                    query = target.query,
+                    resolvedIp = if (target.isDomainResolved) target.resolvedIp else null
+                )
+            }
 
             when (val result = repository.checkIp(target.resolvedIp, maxAgeInDays)) {
                 is ApiResult.Success -> _checkState.value = UiState.Success(result.data)

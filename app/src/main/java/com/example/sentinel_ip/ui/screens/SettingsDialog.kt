@@ -1,7 +1,11 @@
 package com.example.sentinel_ip.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +34,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,7 +47,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.sentinel_ip.data.model.SearchHistoryItem
 import com.example.sentinel_ip.ui.viewmodel.SentinelViewModel
+import com.example.sentinel_ip.util.BackupRestoreUtil
 
 @Composable
 fun SettingsDialog(
@@ -50,6 +57,10 @@ fun SettingsDialog(
     onDismiss: () -> Unit
 ) {
     val rateLimitInfo by viewModel.rateLimitInfo.collectAsState()
+    val isIncognito by viewModel.isIncognitoMode.collectAsState()
+    val isFlagSecure by viewModel.isFlagSecure.collectAsState()
+    val bookmarks by viewModel.roomBookmarks.collectAsState()
+    val history by viewModel.searchHistory.collectAsState()
     val context = LocalContext.current
 
     AlertDialog(
@@ -63,7 +74,7 @@ fun SettingsDialog(
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Sentinel-IP About & Security",
+                    text = "Sentinel-IP Settings & About",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -119,6 +130,70 @@ fun SettingsDialog(
                                 color = MaterialTheme.colorScheme.primary,
                                 trackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
                             )
+                        }
+                    }
+                }
+
+                // Privacy & Security Controls Card
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(
+                            text = "Privacy & Security Controls",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Incognito Private Mode", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
+                                Text("Disable search history logging for zero-trace audits", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = isIncognito,
+                                onCheckedChange = { viewModel.toggleIncognitoMode(it) }
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Screenshot Protection", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
+                                Text("Block screen recording and screenshots", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = isFlagSecure,
+                                onCheckedChange = { viewModel.toggleFlagSecure(it) }
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Button(
+                            onClick = {
+                                val json = BackupRestoreUtil.createBackupJson(bookmarks, history.map { SearchHistoryItem(it.query, it.timestamp) })
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("Sentinel Backup", json))
+                                Toast.makeText(context, "Backup copied to clipboard!", Toast.LENGTH_SHORT).show()
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Export Backup to Clipboard", fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
                     }
                 }

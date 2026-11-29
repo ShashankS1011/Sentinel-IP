@@ -3,6 +3,7 @@ package com.example.sentinel_ip.data.local
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -24,6 +25,8 @@ class PreferencesManager(private val context: Context) {
         private val API_KEY = stringPreferencesKey("abuse_api_key")
         private val BOOKMARKS = stringPreferencesKey("bookmarked_ips")
         private val HISTORY = stringPreferencesKey("search_history")
+        private val INCOGNITO_MODE = booleanPreferencesKey("incognito_mode")
+        private val FLAG_SECURE_MODE = booleanPreferencesKey("flag_secure_mode")
     }
 
     val apiKeyFlow: Flow<String> = context.dataStore.data.map { prefs ->
@@ -32,6 +35,26 @@ class PreferencesManager(private val context: Context) {
             savedKey
         } else {
             BuildConfig.ABUSEIPDB_API_KEY
+        }
+    }
+
+    val isIncognitoModeFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[INCOGNITO_MODE] ?: false
+    }
+
+    suspend fun setIncognitoMode(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[INCOGNITO_MODE] = enabled
+        }
+    }
+
+    val isFlagSecureFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[FLAG_SECURE_MODE] ?: false
+    }
+
+    suspend fun setFlagSecure(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[FLAG_SECURE_MODE] = enabled
         }
     }
 
