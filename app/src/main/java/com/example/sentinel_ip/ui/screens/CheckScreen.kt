@@ -43,6 +43,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -95,6 +97,9 @@ fun CheckScreen(
     val bookmarks by viewModel.roomBookmarks.collectAsState()
     val resolvedTargetBanner by viewModel.resolvedTargetBanner.collectAsState()
     val endpointQuotas by viewModel.endpointQuotas.collectAsState()
+    val myPublicIp by viewModel.myPublicIp.collectAsState()
+    val selectedCategoryFilter by viewModel.selectedReportCategoryFilter.collectAsState()
+
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -201,7 +206,7 @@ fun CheckScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(32.dp),
+                        .padding(16.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -209,21 +214,46 @@ fun CheckScreen(
                             imageVector = Icons.Default.Shield,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
-                            modifier = Modifier.size(72.dp)
+                            modifier = Modifier.size(64.dp)
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = "Sentinel-IP Audit Center",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Audit IPv4, IPv6 addresses, or Domain names to inspect threat confidence scores, geolocation, ISP, Tor node status, and attack history.",
+                            text = "Audit IPv4, IPv6 addresses, or Domain names to inspect threat scores, geolocation, ISP, Tor nodes, and attack history.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
+
+                        myPublicIp?.let { publicIp ->
+                            Spacer(modifier = Modifier.height(20.dp))
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(modifier = Modifier.padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        text = "Your Public Device IP: $publicIp",
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Button(
+                                        onClick = { viewModel.auditIp(publicIp) },
+                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) {
+                                        Text("Self-Audit My Public IP", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -606,27 +636,62 @@ fun CheckScreen(
                         }
                     }
 
-                    // Threat Reports Section
+                    // Threat Reports Section with Category Filter Chips
                     item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Abuse Reports (${data.totalReports})",
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = "${data.numDistinctUsers} Distinct Reporters",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                        Column {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Abuse Reports (${data.totalReports})",
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "${data.numDistinctUsers} Distinct Reporters",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
+                            if (!data.reports.isNullOrEmpty()) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    FilterChip(
+                                        selected = selectedCategoryFilter == null,
+                                        onClick = { viewModel.setSelectedReportCategoryFilter(null) },
+                                        label = { Text("All Categories", fontSize = 10.sp) },
+                                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary)
+                                    )
+                                    AbuseCategory.ALL_CATEGORIES.take(5).forEach { cat ->
+                                        FilterChip(
+                                            selected = selectedCategoryFilter == cat.id,
+                                            onClick = {
+                                                if (selectedCategoryFilter == cat.id) viewModel.setSelectedReportCategoryFilter(null)
+                                                else viewModel.setSelectedReportCategoryFilter(cat.id)
+                                            },
+                                            label = { Text(cat.name, fontSize = 10.sp) },
+                                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary)
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
 
-                    if (data.reports.isNullOrEmpty()) {
+                    val filteredReports = if (selectedCategoryFilter != null) {
+                        data.reports?.filter { it.categories.contains(selectedCategoryFilter) } ?: emptyList()
+                    } else {
+                        data.reports ?: emptyList()
+                    }
+
+                    if (filteredReports.isEmpty()) {
                         item {
                             Card(
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -639,7 +704,7 @@ fun CheckScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = "No abuse reports recorded for this IP address in the selected timeframe.",
+                                        text = if (selectedCategoryFilter != null) "No reports found for this specific attack category." else "No abuse reports recorded for this IP address in the selected timeframe.",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -647,7 +712,7 @@ fun CheckScreen(
                             }
                         }
                     } else {
-                        items(data.reports) { report ->
+                        items(filteredReports) { report ->
                             ReportCard(report = report)
                         }
                     }
