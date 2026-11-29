@@ -87,6 +87,33 @@ class SentinelViewModel(application: Application) : AndroidViewModel(application
         initialValue = emptyList()
     )
 
+    // --- REPORT TIMELINE FILTER ---
+    private val _selectedReportCategoryFilter = MutableStateFlow<Int?>(null)
+    val selectedReportCategoryFilter: StateFlow<Int?> = _selectedReportCategoryFilter.asStateFlow()
+
+    fun setSelectedReportCategoryFilter(categoryId: Int?) {
+        _selectedReportCategoryFilter.value = categoryId
+    }
+
+    // --- MY PUBLIC IP STATE ---
+    private val _myPublicIp = MutableStateFlow<String?>(null)
+    val myPublicIp: StateFlow<String?> = _myPublicIp.asStateFlow()
+
+    fun fetchMyPublicIp() {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                val url = java.net.URL("https://api.ipify.org")
+                val connection = url.openConnection() as java.net.HttpURLConnection
+                connection.connectTimeout = 3000
+                connection.readTimeout = 3000
+                val ip = connection.inputStream.bufferedReader().readText().trim()
+                if (ip.isNotBlank()) {
+                    _myPublicIp.value = ip
+                }
+            } catch (_: Exception) {}
+        }
+    }
+
     // --- CHECK STATE ---
     private val _checkState = MutableStateFlow<UiState<CheckData>>(UiState.Idle)
     val checkState: StateFlow<UiState<CheckData>> = _checkState.asStateFlow()
@@ -118,6 +145,7 @@ class SentinelViewModel(application: Application) : AndroidViewModel(application
     val compareStateB: StateFlow<UiState<CheckData>> = _compareStateB.asStateFlow()
 
     init {
+        fetchMyPublicIp()
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             repository.refreshBookmarks()
             repository.refreshHistory()
