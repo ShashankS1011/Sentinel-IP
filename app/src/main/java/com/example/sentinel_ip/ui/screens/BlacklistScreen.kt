@@ -158,6 +158,40 @@ fun BlacklistScreen(
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
+                        text = "Saved Radar Filter Presets:",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        FilterChip(
+                            selected = confidenceMinimum == 95f && countryFilter.isBlank(),
+                            onClick = {
+                                confidenceMinimum = 95f
+                                countryFilter = ""
+                                viewModel.fetchBlacklist(95, 1000, null, selectedIpVersion)
+                            },
+                            label = { Text("Critical ≥ 95%", fontSize = 10.sp) },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary)
+                        )
+                        FilterChip(
+                            selected = countryFilter == "IN,CN,KR,JP",
+                            onClick = {
+                                confidenceMinimum = 85f
+                                countryFilter = "IN,CN,KR,JP"
+                                viewModel.fetchBlacklist(85, 1000, "IN,CN,KR,JP", selectedIpVersion)
+                            },
+                            label = { Text("Asian Attackers", fontSize = 10.sp) },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
                         text = "Minimum Confidence Threshold: ${confidenceMinimum.toInt()}%",
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
