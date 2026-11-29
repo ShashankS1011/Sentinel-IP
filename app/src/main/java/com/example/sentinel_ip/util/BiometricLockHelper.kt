@@ -9,7 +9,7 @@ object BiometricLockHelper {
 
     fun isBiometricAvailable(activity: FragmentActivity): Boolean {
         val manager = BiometricManager.from(activity)
-        return manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
+        return manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
     }
 
     fun promptBiometricUnlock(
@@ -32,7 +32,8 @@ object BiometricLockHelper {
 
         val promptInfo = BiometricPrompt.PromptInfo.Builder()
             .setTitle("Sentinel-IP Biometric Lock")
-            .setSubtitle("Authenticate using Fingerprint or Face Unlock to open Sentinel-IP")
+            .setSubtitle("Authenticate using Strong Biometrics (Fingerprint / Face Unlock)")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
             .setNegativeButtonText("Cancel")
             .build()
 
