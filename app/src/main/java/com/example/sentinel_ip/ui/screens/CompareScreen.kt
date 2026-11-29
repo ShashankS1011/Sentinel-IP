@@ -153,11 +153,7 @@ fun CompareScreen(
             }
         } else if (compareStateA is UiState.Error || compareStateB is UiState.Error) {
             val errorMsg = (compareStateA as? UiState.Error)?.message ?: (compareStateB as? UiState.Error)?.message ?: "Error"
-            if (errorMsg.contains("API Key", ignoreCase = true)) {
-                com.example.sentinel_ip.ui.components.ApiKeyPromptCard(onOpenSettings = onOpenSettings)
-            } else {
-                Text(text = errorMsg, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            }
+            Text(text = errorMsg, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         } else if (compareStateA is UiState.Success<*> && compareStateB is UiState.Success<*>) {
             val dataA = (compareStateA as UiState.Success<CheckData>).data
             val dataB = (compareStateB as UiState.Success<CheckData>).data
