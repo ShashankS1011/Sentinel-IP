@@ -1,11 +1,17 @@
 package com.example.sentinel_ip.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,8 +36,8 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -48,6 +54,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,13 +67,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sentinel_ip.data.model.AbuseCategory
 import com.example.sentinel_ip.data.model.CheckData
+import com.example.sentinel_ip.data.model.CountryCodeMapper
 import com.example.sentinel_ip.data.model.ReportItem
+import com.example.sentinel_ip.data.remote.NetworkInspectors
+import com.example.sentinel_ip.data.remote.PortScanResult
+import com.example.sentinel_ip.data.remote.SslCertResult
+import com.example.sentinel_ip.ui.components.ApiKeyPromptCard
+import com.example.sentinel_ip.ui.components.ServiceQuotaBanner
 import com.example.sentinel_ip.ui.components.StatCard
 import com.example.sentinel_ip.ui.components.StatusBadge
 import com.example.sentinel_ip.ui.components.ThreatGauge
 import com.example.sentinel_ip.ui.viewmodel.SentinelViewModel
 import com.example.sentinel_ip.ui.viewmodel.UiState
+import com.example.sentinel_ip.util.PdfReportGenerator
+import com.example.sentinel_ip.util.SiemExporter
+import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CheckScreen(
     viewModel: SentinelViewModel,
@@ -81,6 +98,13 @@ fun CheckScreen(
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
 
+    var portScanResults by remember { mutableStateOf<List<PortScanResult>?>(null) }
+    var isScanningPorts by remember { mutableStateOf(false) }
+    var sslCertResult by remember { mutableStateOf<SslCertResult?>(null) }
+    var isInspectingSsl by remember { mutableStateOf(false) }
+    var reverseDnsHost by remember { mutableStateOf<String?>(null) }
+    val coroutineScope = rememberCoroutineScope()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -89,7 +113,7 @@ fun CheckScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         // Service Quota Banner
-        com.example.sentinel_ip.ui.components.ServiceQuotaBanner(
+        ServiceQuotaBanner(
             quota = endpointQuotas["check"],
             defaultServiceName = "IP Audit Service",
             defaultLimit = 1000
@@ -226,7 +250,7 @@ fun CheckScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     if (state.message.contains("API Key", ignoreCase = true) || state.message.contains("Authentication failed", ignoreCase = true)) {
-                        com.example.sentinel_ip.ui.components.ApiKeyPromptCard(onOpenSettings = onOpenSettings)
+                        ApiKeyPromptCard(onOpenSettings = onOpenSettings)
                     } else {
                         Card(
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
@@ -367,7 +391,7 @@ fun CheckScreen(
 
                                     Button(
                                         onClick = {
-                                            com.example.sentinel_ip.util.PdfReportGenerator.generateAndSharePdfReport(context, data)
+                                            PdfReportGenerator.generateAndSharePdfReport(context, data)
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                                         shape = RoundedCornerShape(8.dp),
@@ -397,7 +421,7 @@ fun CheckScreen(
                             ) {
                                 StatCard(
                                     title = "Country",
-                                    value = "${com.example.sentinel_ip.data.model.CountryCodeMapper.getCountryFlagEmoji(data.countryCode)} ${data.countryName ?: "Unknown"} (${data.countryCode ?: "N/A"})",
+                                    value = "${CountryCodeMapper.getCountryFlagEmoji(data.countryCode)} ${data.countryName ?: "Unknown"} (${data.countryCode ?: "N/A"})",
                                     icon = Icons.Default.Flag,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -429,6 +453,98 @@ fun CheckScreen(
                         }
                     }
 
+                    // Active Network Probing & Port Inspector Card
+                    item {
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Text(
+                                    text = "Active Network Probing & Diagnostics",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Button(
+                                        onClick = {
+                                            isScanningPorts = true
+                                            coroutineScope.launch {
+                                                portScanResults = NetworkInspectors.scanCommonPorts(data.ipAddress)
+                                                reverseDnsHost = NetworkInspectors.resolveReverseDns(data.ipAddress)
+                                                isScanningPorts = false
+                                            }
+                                        },
+                                        enabled = !isScanningPorts,
+                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) {
+                                        Text(if (isScanningPorts) "Scanning..." else "Scan Ports", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    }
+
+                                    Button(
+                                        onClick = {
+                                            isInspectingSsl = true
+                                            coroutineScope.launch {
+                                                sslCertResult = NetworkInspectors.inspectSslCertificate(data.ipAddress)
+                                                isInspectingSsl = false
+                                            }
+                                        },
+                                        enabled = !isInspectingSsl,
+                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) {
+                                        Text(if (isInspectingSsl) "Inspecting..." else "Inspect SSL/TLS", fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                    }
+                                }
+
+                                reverseDnsHost?.let { ptr ->
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(text = "Reverse DNS PTR: $ptr", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                }
+
+                                portScanResults?.let { results ->
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(text = "Port Scan Results:", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold))
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        results.forEach { res ->
+                                            Box(
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(6.dp))
+                                                    .background(if (res.isOpen) MaterialTheme.colorScheme.error.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surface)
+                                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                                            ) {
+                                                Text(
+                                                    text = "Port ${res.port} (${res.serviceName}): ${if (res.isOpen) "OPEN" else "Closed"}",
+                                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                                                    color = if (res.isOpen) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+
+                                sslCertResult?.let { cert ->
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(text = "SSL Certificate: ${cert.subject} (${cert.daysUntilExpiry} days valid)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                        }
+                    }
+
                     // SIEM & SOC Payload Exporter Section
                     item {
                         Card(
@@ -449,9 +565,9 @@ fun CheckScreen(
                                 ) {
                                     Button(
                                         onClick = {
-                                            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("STIX JSON", com.example.sentinel_ip.util.SiemExporter.exportToStixJson(data)))
-                                            android.widget.Toast.makeText(context, "Copied STIX 2.1 Payload!", android.widget.Toast.LENGTH_SHORT).show()
+                                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                            clipboard.setPrimaryClip(ClipData.newPlainText("STIX JSON", SiemExporter.exportToStixJson(data)))
+                                            Toast.makeText(context, "Copied STIX 2.1 Payload!", Toast.LENGTH_SHORT).show()
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                                         modifier = Modifier.weight(1f),
@@ -462,9 +578,9 @@ fun CheckScreen(
 
                                     Button(
                                         onClick = {
-                                            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("CEF Payload", com.example.sentinel_ip.util.SiemExporter.exportToCef(data)))
-                                            android.widget.Toast.makeText(context, "Copied CEF Payload!", android.widget.Toast.LENGTH_SHORT).show()
+                                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                            clipboard.setPrimaryClip(ClipData.newPlainText("CEF Payload", SiemExporter.exportToCef(data)))
+                                            Toast.makeText(context, "Copied CEF Payload!", Toast.LENGTH_SHORT).show()
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                                         modifier = Modifier.weight(1f),
@@ -475,9 +591,9 @@ fun CheckScreen(
 
                                     Button(
                                         onClick = {
-                                            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Raw JSON", com.example.sentinel_ip.util.SiemExporter.exportToJson(data)))
-                                            android.widget.Toast.makeText(context, "Copied Raw JSON!", android.widget.Toast.LENGTH_SHORT).show()
+                                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                            clipboard.setPrimaryClip(ClipData.newPlainText("Raw JSON", SiemExporter.exportToJson(data)))
+                                            Toast.makeText(context, "Copied Raw JSON!", Toast.LENGTH_SHORT).show()
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                                         modifier = Modifier.weight(1f),
@@ -569,7 +685,7 @@ fun ReportCard(report: ReportItem) {
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Reporter from ${report.reporterCountryCode ?: "Global"}",
+                        text = "Reporter from ${CountryCodeMapper.getCountryFlagEmoji(report.reporterCountryCode)} ${report.reporterCountryCode ?: "Global"}",
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
