@@ -7,6 +7,7 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
@@ -75,6 +77,9 @@ import com.example.sentinel_ip.data.remote.NetworkInspectors
 import com.example.sentinel_ip.data.remote.PortScanResult
 import com.example.sentinel_ip.data.remote.SslCertResult
 import com.example.sentinel_ip.ui.components.ApiKeyPromptCard
+import com.example.sentinel_ip.ui.components.CategoryChart
+import com.example.sentinel_ip.ui.components.GeoMapDialog
+import com.example.sentinel_ip.ui.components.QrCodeDialog
 import com.example.sentinel_ip.ui.components.ServiceQuotaBanner
 import com.example.sentinel_ip.ui.components.StatCard
 import com.example.sentinel_ip.ui.components.StatusBadge
@@ -108,6 +113,9 @@ fun CheckScreen(
     var sslCertResult by remember { mutableStateOf<SslCertResult?>(null) }
     var isInspectingSsl by remember { mutableStateOf(false) }
     var reverseDnsHost by remember { mutableStateOf<String?>(null) }
+    var showGeoMapDialog by remember { mutableStateOf(false) }
+    var showQrCodeDialog by remember { mutableStateOf(false) }
+
     val coroutineScope = rememberCoroutineScope()
 
     Column(
@@ -307,11 +315,19 @@ fun CheckScreen(
                 val data = state.data
                 val isBookmarked = bookmarks.any { it.ipAddress.equals(data.ipAddress, ignoreCase = true) }
 
+                if (showGeoMapDialog) {
+                    GeoMapDialog(data = data, onDismiss = { showGeoMapDialog = false })
+                }
+
+                if (showQrCodeDialog) {
+                    QrCodeDialog(data = data, onDismiss = { showQrCodeDialog = false })
+                }
+
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Header Card with Gauge & Bookmark/Share
+                    // Header Card with Gauge & Bookmark/Share/QR Code
                     item {
                         Card(
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -343,6 +359,14 @@ fun CheckScreen(
                                     }
 
                                     Row {
+                                        IconButton(onClick = { showQrCodeDialog = true }) {
+                                            Icon(
+                                                imageVector = Icons.Default.QrCode,
+                                                contentDescription = "Threat QR Code",
+                                                tint = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+
                                         IconButton(
                                             onClick = {
                                                 val briefing = viewModel.generateShareableReport(data)
@@ -433,7 +457,7 @@ fun CheckScreen(
                     // Network & Geolocation Intelligence Grid
                     item {
                         Text(
-                            text = "Network & Geolocation Intelligence",
+                            text = "Network & Geolocation Intelligence (Tap Country for Map)",
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(start = 4.dp)
@@ -445,12 +469,14 @@ fun CheckScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                StatCard(
-                                    title = "Country",
-                                    value = "${CountryCodeMapper.getCountryFlagEmoji(data.countryCode)} ${data.countryName ?: "Unknown"} (${data.countryCode ?: "N/A"})",
-                                    icon = Icons.Default.Flag,
-                                    modifier = Modifier.weight(1f)
-                                )
+                                Box(modifier = Modifier.weight(1f).clickable { showGeoMapDialog = true }) {
+                                    StatCard(
+                                        title = "Country (Tap for Map)",
+                                        value = "${CountryCodeMapper.getCountryFlagEmoji(data.countryCode)} ${data.countryName ?: "Unknown"} (${data.countryCode ?: "N/A"})",
+                                        icon = Icons.Default.Flag,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
                                 StatCard(
                                     title = "ISP",
                                     value = data.isp ?: "Unknown ISP",
@@ -477,6 +503,11 @@ fun CheckScreen(
                                 )
                             }
                         }
+                    }
+
+                    // Attack Category Distribution Chart
+                    item {
+                        CategoryChart(reports = data.reports ?: emptyList())
                     }
 
                     // Active Network Probing & Port Inspector Card
