@@ -429,6 +429,67 @@ fun CheckScreen(
                         }
                     }
 
+                    // SIEM & SOC Payload Exporter Section
+                    item {
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Text(
+                                    text = "SIEM & SOC Export Engine",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Button(
+                                        onClick = {
+                                            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("STIX JSON", com.example.sentinel_ip.util.SiemExporter.exportToStixJson(data)))
+                                            android.widget.Toast.makeText(context, "Copied STIX 2.1 Payload!", android.widget.Toast.LENGTH_SHORT).show()
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(6.dp)
+                                    ) {
+                                        Text("STIX 2.1", fontSize = 10.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                    }
+
+                                    Button(
+                                        onClick = {
+                                            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("CEF Payload", com.example.sentinel_ip.util.SiemExporter.exportToCef(data)))
+                                            android.widget.Toast.makeText(context, "Copied CEF Payload!", android.widget.Toast.LENGTH_SHORT).show()
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(6.dp)
+                                    ) {
+                                        Text("CEF SIEM", fontSize = 10.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                    }
+
+                                    Button(
+                                        onClick = {
+                                            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Raw JSON", com.example.sentinel_ip.util.SiemExporter.exportToJson(data)))
+                                            android.widget.Toast.makeText(context, "Copied Raw JSON!", android.widget.Toast.LENGTH_SHORT).show()
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(6.dp)
+                                    ) {
+                                        Text("Raw JSON", fontSize = 10.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     // Threat Reports Section
                     item {
                         Row(
