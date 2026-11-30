@@ -78,6 +78,7 @@ fun SettingsDialog(
 
     var showGlossaryDialog by remember { mutableStateOf(false) }
     var showChangelogDialog by remember { mutableStateOf(false) }
+    var showCyberQuizDialog by remember { mutableStateOf(false) }
 
     if (showGlossaryDialog) {
         GlossaryDialog(onDismiss = { showGlossaryDialog = false })
@@ -85,6 +86,10 @@ fun SettingsDialog(
 
     if (showChangelogDialog) {
         ChangelogDialog(onDismiss = { showChangelogDialog = false })
+    }
+
+    if (showCyberQuizDialog) {
+        com.example.sentinel_ip.ui.components.CyberQuizDialog(onDismiss = { showCyberQuizDialog = false })
     }
 
     AlertDialog(
@@ -281,6 +286,15 @@ fun SettingsDialog(
                 }
 
                 // Documentation & Knowledge Center Buttons
+                Button(
+                    onClick = { showCyberQuizDialog = true },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Take Cyber Defender Quiz (For Beginners)", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
