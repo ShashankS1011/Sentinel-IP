@@ -3,7 +3,10 @@ package com.example.sentinel_ip.ui.screens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -31,6 +35,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -45,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.sentinel_ip.ui.components.getThreatColor
 import com.example.sentinel_ip.ui.viewmodel.SentinelViewModel
 import com.example.sentinel_ip.ui.viewmodel.UiState
@@ -59,6 +65,22 @@ fun BulkScannerScreen(
     val bulkState by viewModel.bulkAuditState.collectAsState()
     val endpointQuotas by viewModel.endpointQuotas.collectAsState()
     val context = LocalContext.current
+
+    val filePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let { fileUri ->
+            try {
+                val content = context.contentResolver.openInputStream(fileUri)?.bufferedReader()?.use { it.readText() }
+                if (!content.isNullOrBlank()) {
+                    rawLogInput = content
+                    Toast.makeText(context, "Loaded file successfully!", Toast.LENGTH_SHORT).show()
+                }
+            } catch (_: Exception) {
+                Toast.makeText(context, "Failed to read file", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -105,7 +127,7 @@ fun BulkScannerScreen(
             onValueChange = { rawLogInput = it },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(130.dp),
+                .height(120.dp),
             label = { Text("Server Logs / IP List") },
             placeholder = { Text("Paste raw auth logs, Nginx access logs, or IP lists:\nMar 20 sshd[29767]: Invalid user root from 176.111.173.242\n5.188.10.179") },
             leadingIcon = {
@@ -124,18 +146,31 @@ fun BulkScannerScreen(
             shape = RoundedCornerShape(12.dp)
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        Button(
-            onClick = { viewModel.runBulkAudit(rawLogInput) },
-            enabled = rawLogInput.isNotBlank(),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-            shape = RoundedCornerShape(8.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(44.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Extract & Audit Log IPs", fontWeight = FontWeight.Bold)
+            Button(
+                onClick = { viewModel.runBulkAudit(rawLogInput) },
+                enabled = rawLogInput.isNotBlank(),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.weight(1f).height(42.dp)
+            ) {
+                Text("Audit Log IPs", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            }
+
+            OutlinedButton(
+                onClick = { filePickerLauncher.launch("*/*") },
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.weight(1f).height(42.dp)
+            ) {
+                Icon(imageVector = Icons.Default.FileUpload, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Pick File (.txt/.log)", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -144,7 +179,7 @@ fun BulkScannerScreen(
             is UiState.Idle -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        text = "Paste log snippets above to extract IP addresses and perform batch threat auditing.",
+                        text = "Paste log snippets above or pick a log file to extract IP addresses and perform batch threat auditing.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

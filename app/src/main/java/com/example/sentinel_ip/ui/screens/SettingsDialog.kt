@@ -37,6 +37,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -67,6 +69,9 @@ fun SettingsDialog(
     val rateLimitInfo by viewModel.rateLimitInfo.collectAsState()
     val isIncognito by viewModel.isIncognitoMode.collectAsState()
     val isFlagSecure by viewModel.isFlagSecure.collectAsState()
+    val alertThreshold by viewModel.alertThreshold.collectAsState()
+    val autoCopy by viewModel.autoCopyResults.collectAsState()
+
     val bookmarks by viewModel.roomBookmarks.collectAsState()
     val history by viewModel.searchHistory.collectAsState()
     val context = LocalContext.current
@@ -199,20 +204,78 @@ fun SettingsDialog(
                             )
                         }
 
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Auto-Copy Audit Results", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
+                                Text("Copy threat briefs automatically on audit success", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = autoCopy,
+                                onCheckedChange = { viewModel.setAutoCopyResults(it) }
+                            )
+                        }
+
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        Button(
-                            onClick = {
-                                val json = BackupRestoreUtil.createBackupJson(bookmarks, history.map { SearchHistoryItem(it.query, it.timestamp) })
-                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                clipboard.setPrimaryClip(ClipData.newPlainText("Sentinel Backup", json))
-                                Toast.makeText(context, "Backup copied to clipboard!", Toast.LENGTH_SHORT).show()
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                            shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.fillMaxWidth()
+                        Text(
+                            text = "Background Alert Threshold: $alertThreshold%",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Slider(
+                            value = alertThreshold.toFloat(),
+                            onValueChange = { viewModel.setAlertThreshold(it.toInt()) },
+                            valueRange = 50f..95f,
+                            steps = 8,
+                            colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary)
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text("Export Backup to Clipboard", fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Button(
+                                onClick = {
+                                    val json = BackupRestoreUtil.createBackupJson(bookmarks, history.map { SearchHistoryItem(it.query, it.timestamp) })
+                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                    clipboard.setPrimaryClip(ClipData.newPlainText("Sentinel Backup", json))
+                                    Toast.makeText(context, "Backup copied to clipboard!", Toast.LENGTH_SHORT).show()
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Export Backup", fontSize = 10.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            }
+
+                            Button(
+                                onClick = {
+                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                    val jsonStr = clipboard.primaryClip?.getItemAt(0)?.text?.toString() ?: ""
+                                    if (jsonStr.isNotBlank()) {
+                                        viewModel.restoreBackupJson(
+                                            jsonStr = jsonStr,
+                                            onSuccess = { Toast.makeText(context, "Backup restored successfully!", Toast.LENGTH_SHORT).show() },
+                                            onError = { Toast.makeText(context, "Invalid backup format in clipboard!", Toast.LENGTH_SHORT).show() }
+                                        )
+                                    } else {
+                                        Toast.makeText(context, "Clipboard is empty!", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Import Backup", fontSize = 10.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            }
                         }
                     }
                 }
