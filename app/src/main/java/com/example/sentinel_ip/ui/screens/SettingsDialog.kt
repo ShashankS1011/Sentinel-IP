@@ -405,7 +405,7 @@ fun SettingsDialog(
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Created and maintained by Shashank (@ShashankS1011). Dedicated to building high-performance, privacy-first cybersecurity tools.",
+                                text = "Created & engineered by Shashank (@ShashankS1011). Turning caffeine into cryptographically secure Kotlin code and hunting rogue botnets before they brute-force your SSH port 22. Remember: there's no place like 127.0.0.1!",
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
