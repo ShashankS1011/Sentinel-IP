@@ -401,7 +401,11 @@ fun CheckScreen(
 
                                 ThreatGauge(score = data.abuseConfidenceScore)
 
-                                Spacer(modifier = Modifier.height(16.dp))
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                com.example.sentinel_ip.ui.components.BeginnerGuideCard(data = data)
+
+                                Spacer(modifier = Modifier.height(12.dp))
 
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
