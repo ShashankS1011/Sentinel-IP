@@ -20,7 +20,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
@@ -34,12 +36,16 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +54,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sentinel_ip.data.model.SearchHistoryItem
+import com.example.sentinel_ip.ui.components.ChangelogDialog
+import com.example.sentinel_ip.ui.components.GlossaryDialog
 import com.example.sentinel_ip.ui.viewmodel.SentinelViewModel
 import com.example.sentinel_ip.util.BackupRestoreUtil
 
@@ -62,6 +70,17 @@ fun SettingsDialog(
     val bookmarks by viewModel.roomBookmarks.collectAsState()
     val history by viewModel.searchHistory.collectAsState()
     val context = LocalContext.current
+
+    var showGlossaryDialog by remember { mutableStateOf(false) }
+    var showChangelogDialog by remember { mutableStateOf(false) }
+
+    if (showGlossaryDialog) {
+        GlossaryDialog(onDismiss = { showGlossaryDialog = false })
+    }
+
+    if (showChangelogDialog) {
+        ChangelogDialog(onDismiss = { showChangelogDialog = false })
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -195,6 +214,32 @@ fun SettingsDialog(
                         ) {
                             Text("Export Backup to Clipboard", fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
+                    }
+                }
+
+                // Documentation & Knowledge Center Buttons
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { showGlossaryDialog = true },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Icon(imageVector = Icons.Default.Book, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Glossary", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+
+                    OutlinedButton(
+                        onClick = { showChangelogDialog = true },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Icon(imageVector = Icons.Default.History, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Changelog", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
 

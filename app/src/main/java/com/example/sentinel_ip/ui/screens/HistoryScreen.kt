@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -192,6 +193,32 @@ fun HistoryScreen(
             }
 
             1 -> {
+                var showClearHistoryConfirmDialog by remember { mutableStateOf(false) }
+
+                if (showClearHistoryConfirmDialog) {
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { showClearHistoryConfirmDialog = false },
+                        title = { Text("Clear Search History?", fontWeight = FontWeight.Bold) },
+                        text = { Text("Are you sure you want to delete all recent search history logs from device memory?") },
+                        confirmButton = {
+                            androidx.compose.material3.Button(
+                                onClick = {
+                                    viewModel.clearHistory()
+                                    showClearHistoryConfirmDialog = false
+                                },
+                                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                            ) {
+                                Text("Clear History", fontWeight = FontWeight.Bold)
+                            }
+                        },
+                        dismissButton = {
+                            androidx.compose.material3.TextButton(onClick = { showClearHistoryConfirmDialog = false }) {
+                                Text("Cancel")
+                            }
+                        }
+                    )
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -203,7 +230,7 @@ fun HistoryScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     if (searchHistory.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.clearHistory() }) {
+                        IconButton(onClick = { showClearHistoryConfirmDialog = true }) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
                                 contentDescription = "Clear History",
