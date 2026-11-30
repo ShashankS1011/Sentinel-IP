@@ -72,6 +72,44 @@ class SentinelViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    val alertThreshold: StateFlow<Int> = preferencesManager.alertThresholdFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = 75
+    )
+
+    fun setAlertThreshold(threshold: Int) {
+        viewModelScope.launch {
+            preferencesManager.setAlertThreshold(threshold)
+        }
+    }
+
+    val autoCopyResults: StateFlow<Boolean> = preferencesManager.autoCopyResultsFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false
+    )
+
+    fun setAutoCopyResults(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesManager.setAutoCopyResults(enabled)
+        }
+    }
+
+    fun restoreBackupJson(jsonStr: String, onSuccess: () -> Unit, onError: () -> Unit) {
+        val backup = com.example.sentinel_ip.util.BackupRestoreUtil.parseBackupJson(jsonStr)
+        if (backup != null) {
+            viewModelScope.launch {
+                preferencesManager.restoreBackupData(backup)
+                repository.refreshBookmarks()
+                repository.refreshHistory()
+                onSuccess()
+            }
+        } else {
+            onError()
+        }
+    }
+
     // --- SORTING & ROOM BOOKMARKS ---
     private val _bookmarkSortOption = MutableStateFlow(BookmarkSortOption.RECENT)
     val bookmarkSortOption: StateFlow<BookmarkSortOption> = _bookmarkSortOption.asStateFlow()

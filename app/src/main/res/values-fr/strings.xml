@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sentinel-IP</string>
+    <string name="shortcut_audit_short">Auditer IP</string>
+    <string name="shortcut_audit_long">Auditer la Cybermenace</string>
+    <string name="shortcut_radar_short">Radar Global</string>
+    <string name="shortcut_radar_long">Afficher le Radar des Menaces</string>
+</resources>

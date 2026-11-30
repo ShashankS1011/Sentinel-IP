@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sentinel-IP</string>
+    <string name="shortcut_audit_short">IP Prüfen</string>
+    <string name="shortcut_audit_long">Bedrohungsinformationen Prüfen</string>
+    <string name="shortcut_radar_short">Globaler Radar</string>
+    <string name="shortcut_radar_long">Globalen Bedrohungsradar Anzeigen</string>
+</resources>

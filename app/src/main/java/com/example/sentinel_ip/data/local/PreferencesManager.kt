@@ -5,11 +5,13 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.sentinel_ip.BuildConfig
 import com.example.sentinel_ip.data.model.BookmarkedIp
 import com.example.sentinel_ip.data.model.SearchHistoryItem
+import com.example.sentinel_ip.util.AppBackupData
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.Flow
@@ -27,6 +29,8 @@ class PreferencesManager(private val context: Context) {
         private val HISTORY = stringPreferencesKey("search_history")
         private val INCOGNITO_MODE = booleanPreferencesKey("incognito_mode")
         private val FLAG_SECURE_MODE = booleanPreferencesKey("flag_secure_mode")
+        private val ALERT_THRESHOLD = intPreferencesKey("alert_threshold")
+        private val AUTO_COPY_RESULTS = booleanPreferencesKey("auto_copy_results")
     }
 
     val apiKeyFlow: Flow<String> = context.dataStore.data.map { prefs ->
@@ -35,6 +39,26 @@ class PreferencesManager(private val context: Context) {
             savedKey
         } else {
             BuildConfig.ABUSEIPDB_API_KEY
+        }
+    }
+
+    val alertThresholdFlow: Flow<Int> = context.dataStore.data.map { prefs ->
+        prefs[ALERT_THRESHOLD] ?: 75
+    }
+
+    suspend fun setAlertThreshold(threshold: Int) {
+        context.dataStore.edit { prefs ->
+            prefs[ALERT_THRESHOLD] = threshold
+        }
+    }
+
+    val autoCopyResultsFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[AUTO_COPY_RESULTS] ?: false
+    }
+
+    suspend fun setAutoCopyResults(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[AUTO_COPY_RESULTS] = enabled
         }
     }
 
@@ -61,6 +85,17 @@ class PreferencesManager(private val context: Context) {
     suspend fun saveApiKey(key: String) {
         context.dataStore.edit { prefs ->
             prefs[API_KEY] = key.trim()
+        }
+    }
+
+    suspend fun restoreBackupData(backup: AppBackupData) {
+        context.dataStore.edit { prefs ->
+            if (backup.bookmarks.isNotEmpty()) {
+                prefs[BOOKMARKS] = gson.toJson(backup.bookmarks)
+            }
+            if (backup.history.isNotEmpty()) {
+                prefs[HISTORY] = gson.toJson(backup.history)
+            }
         }
     }
 

@@ -34,6 +34,20 @@ object NetworkInspectors {
         8080 to "HTTP-Proxy"
     )
 
+    suspend fun measurePingLatency(ipAddress: String): Long? = withContext(Dispatchers.IO) {
+        val startTime = System.currentTimeMillis()
+        try {
+            val address = InetAddress.getByName(ipAddress)
+            if (address.isReachable(1500)) {
+                System.currentTimeMillis() - startTime
+            } else {
+                null
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     suspend fun resolveReverseDns(ipAddress: String): String? = withContext(Dispatchers.IO) {
         try {
             val address = InetAddress.getByName(ipAddress)

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -319,17 +320,32 @@ fun BlacklistScreen(
                     )
 
                     if (list.isNotEmpty()) {
-                        IconButton(onClick = {
-                            val ipBlocklist = list.joinToString("\n") { it.ipAddress }
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("IP Blacklist", ipBlocklist))
-                            Toast.makeText(context, "Copied ${list.size} IPs to clipboard!", Toast.LENGTH_SHORT).show()
-                        }) {
-                            Icon(
-                                imageVector = Icons.Default.ContentCopy,
-                                contentDescription = "Copy List",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
+                        Row {
+                            IconButton(onClick = {
+                                val ufwScript = "# Sentinel-IP UFW Firewall Script\n" + list.joinToString("\n") { "ufw deny from ${it.ipAddress}" }
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("UFW Firewall Script", ufwScript))
+                                Toast.makeText(context, "Copied UFW script to clipboard!", Toast.LENGTH_SHORT).show()
+                            }) {
+                                Icon(
+                                    imageVector = Icons.Default.Shield,
+                                    contentDescription = "Copy UFW Script",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+
+                            IconButton(onClick = {
+                                val ipBlocklist = list.joinToString("\n") { it.ipAddress }
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(ClipData.newPlainText("IP Blacklist", ipBlocklist))
+                                Toast.makeText(context, "Copied ${list.size} IPs to clipboard!", Toast.LENGTH_SHORT).show()
+                            }) {
+                                Icon(
+                                    imageVector = Icons.Default.ContentCopy,
+                                    contentDescription = "Copy List",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
                         }
                     }
                 }
