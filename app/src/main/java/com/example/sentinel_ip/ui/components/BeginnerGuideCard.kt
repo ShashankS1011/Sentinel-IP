@@ -32,17 +32,17 @@ fun BeginnerGuideCard(
 ) {
     val (statusTitle, plainExplanation, actionStep) = when {
         data.abuseConfidenceScore < 25 -> Triple(
-            "🟢 Safe Target (Low Risk)",
+            "[SAFE] Low Risk Target",
             "Think of an IP address like a phone number for computers. This IP has a clean record with almost no reported spam or attack activity.",
             "Action: Normal internet traffic from this host is generally safe to accept."
         )
         data.abuseConfidenceScore < 75 -> Triple(
-            "🟡 Suspicious Target (Medium Risk)",
+            "[SUSPICIOUS] Medium Risk Target",
             "This IP has been reported multiple times by network admins for suspicious activities like port scanning or automated bot probing.",
             "Action: Exercise caution. Avoid sharing credentials or clicking links coming from this address."
         )
         else -> Triple(
-            "🔴 High Risk Malicious Actor (Critical Threat)",
+            "[CRITICAL] High Risk Threat Actor",
             "This IP is an active threat actor. It has been reported repeatedly for hacking, brute-force password attacks, or malware distribution.",
             "Action: Block this IP in your firewall immediately. Do NOT accept connections or links from this host."
         )
