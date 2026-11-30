@@ -45,15 +45,8 @@ object CountryCodeMapper {
     }
 
     fun getCountryFlagEmoji(isoCode: String?): String {
-        if (isoCode.isNullOrBlank() || isoCode.length != 2) return "🌐"
-        val codeUpper = isoCode.trim().uppercase(Locale.ROOT)
-        return try {
-            val firstChar = Character.codePointAt(codeUpper, 0) - 0x41 + 0x1F1E6
-            val secondChar = Character.codePointAt(codeUpper, 1) - 0x41 + 0x1F1E6
-            String(Character.toChars(firstChar)) + String(Character.toChars(secondChar))
-        } catch (_: Exception) {
-            "🌐"
-        }
+        if (isoCode.isNullOrBlank()) return "[GLOBAL]"
+        return "[${isoCode.trim().uppercase(Locale.ROOT)}]"
     }
 
     fun getCountryName(isoCode: String?): String {
