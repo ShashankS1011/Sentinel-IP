@@ -1,43 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Outer Neon Cyber Shield -->
+    <!-- Outer Beveled Shield Shell Base -->
     <path
-        android:fillColor="#FF2B4A"
-        android:pathData="M54,22 L78,32 C78,60 66,76 54,86 C42,76 30,60 30,32 Z" />
+        android:pathData="M54,18 L82,30 C82,62 68,82 54,92 C40,82 26,62 26,30 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="54"
+                android:startY="18"
+                android:endX="54"
+                android:endY="92"
+                android:type="linear">
+                <item android:color="#FF4D66" android:offset="0.0" />
+                <item android:color="#FF2B4A" android:offset="0.5" />
+                <item android:color="#990615" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 
-    <!-- Inner Dark Shield Layer -->
+    <!-- Inner Dark Metallic Shield Core -->
     <path
-        android:fillColor="#1A080C"
-        android:pathData="M54,26 L74,35 C74,58 63,72 54,81 C45,72 34,58 34,35 Z" />
+        android:fillColor="#17060A"
+        android:pathData="M54,23 L77,33 C77,59 65,77 54,86 C43,77 31,59 31,33 Z" />
 
-    <!-- Central Security Radar Rings -->
+    <!-- Inner Glowing Accent Rim -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M54,42 A11,11 0 1,1 53.99,42"
-        android:strokeWidth="2"
-        android:strokeColor="#FF5252" />
+        android:pathData="M54,23 L77,33 C77,59 65,77 54,86 C43,77 31,59 31,33 Z"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FF2B4A" />
 
+    <!-- Central Outer Target Radar Ring -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M54,36 A17,17 0 1,1 53.99,36"
+        android:pathData="M54,38 A16,16 0 1,1 53.99,38"
         android:strokeWidth="1.5"
         android:strokeColor="#66FF2B4A" />
 
-    <!-- Center Radar Core Node -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,49 A4,4 0 1,1 53.99,49" />
-
-    <!-- Crosshair Target Marks -->
+    <!-- Central Inner Target Radar Ring -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M54,32L54,38 M54,64L54,70 M36,53L42,53 M66,53L72,53"
+        android:pathData="M54,44 A10,10 0 1,1 53.99,44"
+        android:strokeWidth="2"
+        android:strokeColor="#FF4D66" />
+
+    <!-- Center White-Hot Core Node -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,51 A3,3 0 1,1 53.99,51" />
+
+    <!-- Precision Crosshair Pins -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,32L54,39 M54,69L54,76 M35,54L42,54 M66,54L73,54"
         android:strokeWidth="2"
         android:strokeColor="#FF2B4A"
         android:strokeLineCap="round" />
+
+    <!-- Corner Digital Node Indicators -->
+    <path
+        android:fillColor="#FF2B4A"
+        android:pathData="M54,28 A1.5,1.5 0 1,1 53.99,28 M54,80 A1.5,1.5 0 1,1 53.99,80" />
 </vector>
