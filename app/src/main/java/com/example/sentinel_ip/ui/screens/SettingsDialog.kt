@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.CompassCalibration
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
@@ -57,7 +58,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sentinel_ip.data.model.SearchHistoryItem
 import com.example.sentinel_ip.ui.components.ChangelogDialog
+import com.example.sentinel_ip.ui.components.CyberQuizDialog
 import com.example.sentinel_ip.ui.components.GlossaryDialog
+import com.example.sentinel_ip.ui.components.OnboardingDialog
 import com.example.sentinel_ip.ui.viewmodel.SentinelViewModel
 import com.example.sentinel_ip.util.BackupRestoreUtil
 
@@ -79,6 +82,7 @@ fun SettingsDialog(
     var showGlossaryDialog by remember { mutableStateOf(false) }
     var showChangelogDialog by remember { mutableStateOf(false) }
     var showCyberQuizDialog by remember { mutableStateOf(false) }
+    var showOnboardingDialog by remember { mutableStateOf(false) }
 
     if (showGlossaryDialog) {
         GlossaryDialog(onDismiss = { showGlossaryDialog = false })
@@ -89,7 +93,11 @@ fun SettingsDialog(
     }
 
     if (showCyberQuizDialog) {
-        com.example.sentinel_ip.ui.components.CyberQuizDialog(onDismiss = { showCyberQuizDialog = false })
+        CyberQuizDialog(onDismiss = { showCyberQuizDialog = false })
+    }
+
+    if (showOnboardingDialog) {
+        OnboardingDialog(onDismiss = { showOnboardingDialog = false })
     }
 
     AlertDialog(
@@ -285,16 +293,33 @@ fun SettingsDialog(
                     }
                 }
 
-                // Documentation & Knowledge Center Buttons
-                Button(
-                    onClick = { showCyberQuizDialog = true },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.fillMaxWidth()
+                // Interactive App Tour & Cyber Quiz Buttons
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Take Cyber Defender Quiz (For Beginners)", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Button(
+                        onClick = { showOnboardingDialog = true },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(imageVector = Icons.Default.CompassCalibration, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("App Tour", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    }
+
+                    Button(
+                        onClick = { showCyberQuizDialog = true },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Cyber Quiz", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    }
                 }
 
+                // Documentation & Knowledge Center Buttons
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)

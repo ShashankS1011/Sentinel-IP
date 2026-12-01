@@ -268,16 +268,15 @@ fun CheckScreen(
             }
 
             is UiState.Loading -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = "Auditing target against AbuseIPDB threat intelligence...",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(vertical = 8.dp)
+                ) {
+                    com.example.sentinel_ip.ui.components.ShimmerCardSkeleton(heightDp = 180)
+                    com.example.sentinel_ip.ui.components.ShimmerCardSkeleton(heightDp = 120)
+                    com.example.sentinel_ip.ui.components.ShimmerCardSkeleton(heightDp = 100)
                 }
             }
 
