@@ -113,6 +113,7 @@ fun CheckScreen(
     var sslCertResult by remember { mutableStateOf<SslCertResult?>(null) }
     var isInspectingSsl by remember { mutableStateOf(false) }
     var reverseDnsHost by remember { mutableStateOf<String?>(null) }
+    var pingLatencyMs by remember { mutableStateOf<Long?>(null) }
     var showGeoMapDialog by remember { mutableStateOf(false) }
     var showQrCodeDialog by remember { mutableStateOf(false) }
 
@@ -352,7 +353,7 @@ fun CheckScreen(
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "IPv${data.ipVersion ?: 4} - ${if (data.isPublic == true) "Public Address" else "Private/Internal"}",
+                                            text = "IPv${data.ipVersion ?: 4} - ${if (data.isPublic == true) "Public Address" else "Private/Internal"} ${pingLatencyMs?.let { " - [${it}ms Ping]" } ?: ""}",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
